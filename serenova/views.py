@@ -180,10 +180,19 @@ MOOD_PROMPTS = {
 def get_quote(request):
     mood = request.GET.get("mood", "happy")
     system_prompt = MOOD_PROMPTS.get(mood, MOOD_PROMPTS["happy"])
+    
+    # Fallback quotes if the AI service is unavailable
+    fallback_quotes = {
+        "happy": "Let your happiness bloom. These little moments of joy are what make life beautiful.",
+        "sad": "It's okay not to be okay. Give yourself the same kindness you would offer someone you love.",
+        "anxious": "Take a deep breath. You don't have to figure everything out right now.",
+        "tired": "Rest is not giving up. Sometimes the bravest thing you can do is pause and recharge.",
+        "stressed": "Slow down and take one moment at a time. You are allowed to find peace in the middle of chaos."
+    }
 
     try:
         response = client.chat.completions.create(
-            model="llama-3.3-70b-versatile",   # model name
+            model="openai/gpt-oss-120b",   # model name
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": "Give me a quote."}
